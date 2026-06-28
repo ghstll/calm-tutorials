@@ -49,6 +49,20 @@
       "unique-id": "order-processing-flow",
       "name": "Customer Order Processing",
       "description": "End-to-end flow from customer placing an order to payment confirmation",
+      "controls": {
+        "audit": {
+          "description": "All order processing steps must be logged for audit compliance",
+          "requirements": [
+            {
+              "requirement-url": "https://internal-policy.example.com/audit/transaction-logging",
+              "config": {
+                "log-level": "detailed",
+                "retention-days": 365
+              }
+            }
+          ]
+        }
+      },
       "transitions": [
         {
           "relationship-unique-id": "customer-interacts-api-gateway",
