@@ -124,6 +124,12 @@
   ],
   "nodes": [
     {
+  "unique-id": "auth-service",
+  "node-type": "service",
+  "name": "Authentication Service",
+  "description": "Handles user authentication and session management"
+},
+    {
       "unique-id": "customer",
       "node-type": "actor",
       "name": "Customer",
