@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://calm.finos.org/interfaces/rest-api-interface.json",
+  "title": "REST API Interface Schema",
+  "description": "Defines a standard REST API interface with host, port, base path, and authentication configuration",
+  "type": "object",
+  "properties": {
+    "host": {
+      "type": "string",
+      "description": "The hostname or IP address where the REST API is hosted"
+    },
+    "port": {
+      "type": "number",
+      "description": "The port number on which the REST API listens",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "basePath": {
+      "type": "string",
+      "description": "The base path for API endpoints (e.g., '/api/v1')"
+    },
+    "authentication": {
+      "type": "string",
+      "description": "The authentication mechanism used by the REST API",
+      "enum": [
+        "OAuth2",
+        "API-Key",
+        "None"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional description of the REST API interface"
+    },
+    "version": {
+      "type": "string",
+      "description": "Optional version identifier for the API interface"
+    }
+  },
+  "required": [
+    "host",
+    "port",
+    "basePath",
+    "authentication"
+  ],
+  "additionalProperties": false
+}

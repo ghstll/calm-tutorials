@@ -1,0 +1,423 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "unique-id": "ecommerce-platform",
+  "name": "E-Commerce Platform",
+  "description": "E-commerce order processing platform",
+  "metadata": {
+    "owner": "owner@example.com",
+    "version": "1.0.0",
+    "created": "2026-06-27",
+    "description": "E-commerce order processing platform",
+    "tags": ["ecommerce", "microservices", "orders"]
+  },
+  "controls": {
+    "security": {
+      "description": "Data encryption and secure communication requirements",
+      "requirements": [
+        {
+          "requirement-url": "https://internal-policy.example.com/security/encryption-at-rest",
+          "config": {
+            "algorithm": "AES-256",
+            "scope": "all-data-stores"
+          }
+        },
+        {
+          "requirement-url": "https://internal-policy.example.com/security/tls-1-3-minimum",
+          "config-url": "https://configs.example.com/security/tls-config.yaml"
+        }
+      ]
+    },
+    "performance": {
+      "description": "System-wide performance and scalability requirements",
+      "requirements": [
+        {
+          "requirement-url": "https://internal-policy.example.com/performance/response-time-sla",
+          "config": {
+            "p99-latency-ms": 200,
+            "p95-latency-ms": 100
+          }
+        },
+        {
+          "requirement-url": "https://internal-policy.example.com/performance/availability-target",
+          "config-url": "https://configs.example.com/infra/ha-config.yaml"
+        }
+      ]
+    }
+  },
+  "flows": [
+    {
+      "unique-id": "order-processing-flow",
+      "name": "Customer Order Processing",
+      "description": "End-to-end flow from customer placing an order to payment confirmation",
+      "transitions": [
+        {
+          "relationship-unique-id": "customer-interacts-api-gateway",
+          "sequence-number": 1,
+          "description": "Customer submits order via web interface",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "api-gateway-connects-order-service",
+          "sequence-number": 2,
+          "description": "API Gateway routes order to Order Service",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "order-service-connects-payment-service",
+          "sequence-number": 3,
+          "description": "Order Service initiates payment processing",
+          "direction": "source-to-destination"
+        }
+      ]
+    },
+    {
+      "unique-id": "inventory-check-flow",
+      "name": "Inventory Stock Check",
+      "description": "Admin checks and updates inventory stock levels",
+      "transitions": [
+        {
+          "relationship-unique-id": "admin-interacts-api-gateway",
+          "sequence-number": 1,
+          "description": "Admin requests inventory status",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "api-gateway-connects-inventory-service",
+          "sequence-number": 2,
+          "description": "Route to inventory service",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "inventory-service-connects-inventory-database",
+          "sequence-number": 3,
+          "description": "Query current stock levels",
+          "direction": "source-to-destination"
+        },
+        {
+          "relationship-unique-id": "inventory-service-connects-inventory-database",
+          "sequence-number": 4,
+          "description": "Return stock data",
+          "direction": "destination-to-source"
+        },
+        {
+          "relationship-unique-id": "api-gateway-connects-inventory-service",
+          "sequence-number": 5,
+          "description": "Return inventory report",
+          "direction": "destination-to-source"
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "unique-id": "customer",
+      "node-type": "actor",
+      "name": "Customer",
+      "description": "End user placing and tracking orders through the storefront.",
+      "metadata": {
+        "tech-owner": "Product Team",
+        "deployment-type": "external"
+      }
+    },
+    {
+      "unique-id": "admin",
+      "node-type": "actor",
+      "name": "Admin",
+      "description": "Operations administrator managing orders, inventory, and payments.",
+      "metadata": {
+        "tech-owner": "Operations Team",
+        "deployment-type": "external"
+      }
+    },
+    {
+      "unique-id": "ecommerce-system",
+      "node-type": "system",
+      "name": "E-Commerce Platform",
+      "description": "Overall platform containing the commerce services and databases that process orders end to end.",
+      "metadata": {
+        "tech-owner": "Platform Team",
+        "deployment-type": "container",
+        "sla-tier": "tier-1"
+      }
+    },
+    {
+      "unique-id": "api-gateway",
+      "node-type": "service",
+      "name": "API Gateway",
+      "description": "Ingress service routing storefront and admin requests to internal services.",
+      "metadata": {
+        "tech-owner": "Platform Team",
+        "repository": "https://github.com/example/api-gateway",
+        "deployment-type": "container",
+        "sla-tier": "tier-1"
+      },
+      "controls": {
+        "performance": {
+          "description": "API Gateway rate limiting and caching requirements",
+          "requirements": [
+            {
+              "requirement-url": "https://internal-policy.example.com/performance/rate-limiting",
+              "config-url": "https://configs.example.com/gateway/rate-limits.yaml"
+            },
+            {
+              "requirement-url": "https://internal-policy.example.com/performance/caching-policy",
+              "config": {
+                "default-ttl-seconds": 300,
+                "cache-control": "private"
+              }
+            }
+          ]
+        }
+      },
+      "interfaces": [
+        {
+          "unique-id": "api-gateway-interface",
+          "protocol": "HTTPS",
+          "host": "api.example.com",
+          "port": 443,
+          "path": "/api"
+        }
+      ]
+    },
+    {
+      "unique-id": "order-service",
+      "node-type": "service",
+      "name": "Order Service",
+      "description": "Service responsible for creating, updating, and tracking customer orders.",
+      "metadata": {
+        "tech-owner": "Orders Team",
+        "repository": "https://github.com/example/order-service",
+        "deployment-type": "container",
+        "sla-tier": "tier-1"
+      },
+      "interfaces": [
+        {
+          "unique-id": "order-service-interface",
+          "protocol": "HTTPS",
+          "host": "orders.example.com",
+          "port": 443,
+          "path": "/orders"
+        }
+      ]
+    },
+    {
+      "unique-id": "inventory-service",
+      "node-type": "service",
+      "name": "Inventory Service",
+      "description": "Service that checks stock levels and reserves inventory for orders.",
+      "metadata": {
+        "tech-owner": "Inventory Team",
+        "repository": "https://github.com/example/inventory-service",
+        "deployment-type": "container",
+        "sla-tier": "tier-1"
+      },
+      "interfaces": [
+        {
+          "unique-id": "inventory-service-interface",
+          "protocol": "HTTPS",
+          "host": "inventory.example.com",
+          "port": 443,
+          "path": "/inventory"
+        }
+      ]
+    },
+    {
+      "unique-id": "payment-service",
+      "node-type": "service",
+      "name": "Payment Service",
+      "description": "Service responsible for processing payments and handling payment authorization.",
+      "metadata": {
+        "tech-owner": "Payments Team",
+        "repository": "https://github.com/example/payment-service",
+        "deployment-type": "container",
+        "sla-tier": "tier-1"
+      },
+      "controls": {
+        "compliance": {
+          "description": "PCI-DSS compliance for payment processing",
+          "requirements": [
+            {
+              "requirement-url": "https://www.pcisecuritystandards.org/documents/PCI-DSS-v4.0",
+              "config-url": "https://configs.example.com/compliance/pci-dss-config.json"
+            }
+          ]
+        }
+      },
+      "interfaces": [
+        {
+          "unique-id": "payment-service-interface",
+          "protocol": "HTTPS",
+          "host": "payments.example.com",
+          "port": 443,
+          "path": "/payments"
+        }
+      ]
+    },
+    {
+      "unique-id": "order-database",
+      "node-type": "database",
+      "name": "Order Database",
+      "description": "Stores order records, status transitions, and customer order history.",
+      "metadata": {
+        "tech-owner": "Data Platform Team",
+        "repository": "https://github.com/example/order-database",
+        "deployment-type": "container",
+        "sla-tier": "tier-1"
+      },
+      "interfaces": [
+        {
+          "unique-id": "order-database-interface",
+          "protocol": "JDBC",
+          "host": "db-orders.example.com",
+          "port": 5432,
+          "database": "orders"
+        }
+      ]
+    },
+    {
+      "unique-id": "inventory-database",
+      "node-type": "database",
+      "name": "Inventory Database",
+      "description": "Stores stock levels, product availability, and reservation state.",
+      "metadata": {
+        "tech-owner": "Data Platform Team",
+        "repository": "https://github.com/example/inventory-database",
+        "deployment-type": "container",
+        "sla-tier": "tier-1"
+      },
+      "interfaces": [
+        {
+          "unique-id": "inventory-database-interface",
+          "protocol": "JDBC",
+          "host": "db-inventory.example.com",
+          "port": 5432,
+          "database": "inventory"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "customer-interacts-api-gateway",
+      "description": "The customer interacts with the API gateway to place and track orders.",
+      "relationship-type": {
+        "interacts": {
+          "actor": "customer",
+          "nodes": ["api-gateway"]
+        }
+      }
+    },
+    {
+      "unique-id": "admin-interacts-api-gateway",
+      "description": "The admin interacts with the API gateway to manage orders and inventory.",
+      "relationship-type": {
+        "interacts": {
+          "actor": "admin",
+          "nodes": ["api-gateway"]
+        }
+      }
+    },
+    {
+      "unique-id": "api-gateway-connects-order-service",
+      "description": "The API gateway connects to the order service for order processing requests.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "api-gateway",
+            "interfaces": ["api-gateway-interface"]
+          },
+          "destination": {
+            "node": "order-service",
+            "interfaces": ["order-service-interface"]
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "api-gateway-connects-inventory-service",
+      "description": "The API gateway connects to the inventory service for stock checks and reservations.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "api-gateway",
+            "interfaces": ["api-gateway-interface"]
+          },
+          "destination": {
+            "node": "inventory-service",
+            "interfaces": ["inventory-service-interface"]
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "order-service-connects-payment-service",
+      "description": "The order service connects to the payment service.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "order-service",
+            "interfaces": ["order-service-interface"]
+          },
+          "destination": {
+            "node": "payment-service",
+            "interfaces": ["payment-service-interface"]
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "order-service-connects-order-database",
+      "description": "The order service connects to the order database to persist order records.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "order-service",
+            "interfaces": ["order-service-interface"]
+          },
+          "destination": {
+            "node": "order-database",
+            "interfaces": ["order-database-interface"]
+          }
+        }
+      },
+      "protocol": "JDBC"
+    },
+    {
+      "unique-id": "inventory-service-connects-inventory-database",
+      "description": "The inventory service connects to the inventory database to manage stock data.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "inventory-service",
+            "interfaces": ["inventory-service-interface"]
+          },
+          "destination": {
+            "node": "inventory-database",
+            "interfaces": ["inventory-database-interface"]
+          }
+        }
+      },
+      "protocol": "JDBC"
+    },
+    {
+      "unique-id": "ecommerce-system-composed-of-services-and-databases",
+      "description": "The e-commerce platform is composed of the services and databases that support order processing.",
+      "relationship-type": {
+        "composed-of": {
+          "container": "ecommerce-system",
+          "nodes": [
+            "api-gateway",
+            "order-service",
+            "inventory-service",
+            "payment-service",
+            "order-database",
+            "inventory-database"
+          ]
+        }
+      }
+    }
+  ]
+}
