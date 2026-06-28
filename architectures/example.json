@@ -1,0 +1,15 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "unique-id": "example-architecture",
+  "name": "Example Architecture",
+  "description": "Basic example architecture",
+  "nodes" : [
+    {
+      "unique-id": "example-service",
+      "node-type": "service",
+      "name": "Example Service",
+      "description": "A simple example service node"
+    }
+  ],
+  "relationships" : []
+}

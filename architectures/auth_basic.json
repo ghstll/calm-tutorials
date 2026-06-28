@@ -1,0 +1,80 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "unique-id": "customer-auth-system",
+  "name": "Customer Authentication System",
+  "description": "Central authentication and authorization platform for validating customer credentials, managing session tokens, and enforcing multi-factor authentication across all customer-facing applications.",
+  "nodes": [
+    {
+      "unique-id": "customer",
+      "node-type": "actor",
+      "name": "Customer",
+      "description" : "Customer"
+
+    },
+    {
+      "unique-id": "auth-service",
+      "node-type": "service",
+      "name": "Customer Auth Service",
+      "description" : "Auth service",
+
+      "interfaces": [
+        {
+          "unique-id": "auth-api-interface",
+          "protocol": "HTTPS",
+          "host": "api.example.com",
+          "port": 443,
+          "path": "/api/v1"
+        }
+      ]
+    },
+    {
+      "unique-id": "auth-database",
+      "node-type": "database",
+      "name": "Authentication Database",
+      "description" : "Auth database",
+      "interfaces": [
+        {
+          "unique-id": "auth-db-interface",
+          "protocol": "JDBC",
+          "host": "db.example.com",
+          "port": 5432,
+          "database": "auth_database"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "auth-service-connects-auth-database",
+      "description" : "Auth sevice - database relationship",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "auth-service",
+            "interfaces": [
+              "auth-api-interface"
+            ]
+          },
+          "destination": {
+            "node": "auth-database",
+            "interfaces": [
+              "auth-db-interface"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "customer-interacts-auth-service",
+      "description": "The customer interacts with the authentication service to sign in and manage authentication sessions.",
+      "relationship-type": {
+        "interacts": {
+          "actor": "customer",
+          "nodes": [
+            "auth-service"
+          ]
+        }
+      }
+    }
+  ]
+}

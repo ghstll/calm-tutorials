@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/patterns/requires-database-pattern.json",
+  "title": "Pattern que exige al menos un nodo de tipo database",
+  "type": "object",
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "contains": {
+        "type": "object",
+        "properties": {
+          "node-type": {
+            "const": "database"
+          }
+        },
+        "required": ["node-type"]
+      },
+      "minContains": 1
+    },
+    "relationships" : {
+    "type" : "array"
+  }
+  },
+  
+  "required": ["nodes"]
+}
